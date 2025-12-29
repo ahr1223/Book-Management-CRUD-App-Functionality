@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Book Management CRUD</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: "Segoe UI", system-ui, sans-serif;
+            overflow: hidden;
+        }
+
+        /* VIDEO BACKGROUND */
+        #bgVideo {
+            position: fixed;
+            top: 0;
+            left: 0;
+            min-width: 100%;
+            min-height: 100%;
+            object-fit: cover;
+            z-index: -2;
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: -1;
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* CARD */
+        .card {
+            width: 520px;
+            padding: 30px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(18px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+            color: #fff;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 24px;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+        }
+
+        /* INPUTS */
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            background: rgba(249, 250, 251, 0.95);
+            font-size: 14.5px;
+            color: #111827;
+            transition: 0.2s;
+        }
+
+        input::placeholder {
+            color: #6b7280;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+        }
+
+        /* BUTTONS */
+        .btn {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .post {
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            color: #fff;
+        }
+
+        .get {
+            background: linear-gradient(135deg, #16a34a, #065f46);
+            color: #fff;
+        }
+
+        .put {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #111827;
+        }
+
+        .delete {
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            color: #fff;
+        }
+
+        /* OUTPUT */
+        #output {
+            margin-top: 18px;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+
+        #output table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            overflow: hidden;
+            font-size: 13.5px;
+            color: #111827;
+        }
+
+        #output th {
+            background: rgba(37, 99, 235, 0.15);
+            padding: 10px;
+            text-align: left;
+        }
+
+        #output td {
+            padding: 10px;
+            border-top: 1px solid rgba(0,0,0,0.1);
+        }
+
+        #output tr:hover {
+            background: rgba(0,0,0,0.05);
+        }
+
+        #output p {
+            padding: 12px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 8px;
+            color: #111827;
+            font-size: 13.5px;
+            margin: 0;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 12px;
+            opacity: 0.75;
+        }
+    </style>
+</head>
+
+<body>
+
+<video autoplay muted loop id="bgVideo">
+    <source src="208812_medium.mp4" type="video/mp4">
+</video>
+
+<div class="overlay"></div>
+
+<div class="card">
+    <h1>Book Manager</h1>
+
+    <input type="number" id="id" placeholder="Book ID (Update / Delete)">
+    <input type="text" id="title" placeholder="Book Title">
+    <input type="text" id="author" placeholder="Author Name">
+
+    <button class="btn post" onclick="addBook()">Add Book</button>
+    <button class="btn get" onclick="getBooks()">Get Books</button>
+    <button class="btn put" onclick="updateBook()">Update Book</button>
+    <button class="btn delete" onclick="deleteBook()">Delete Book</button>
+
+    <div id="output"></div>
+
+    <footer>Spring Boot CRUD • Professional UI</footer>
+</div>
+
+<script>
+    const baseUrl = "http://localhost:8080/books";
+
+    function addBook() {
+        fetch(baseUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                title: title.value,
+                author: author.value
+            })
+        }).then(() => showMessage("✅ Book added successfully"));
+    }
+
+    function getBooks() {
+        fetch(baseUrl)
+            .then(res => res.json())
+            .then(data => showTable(data));
+    }
+
+    function updateBook() {
+        fetch(`${baseUrl}/${id.value}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                title: title.value,
+                author: author.value
+            })
+        }).then(() => showMessage("✏ Book updated successfully"));
+    }
+
+    function deleteBook() {
+        fetch(`${baseUrl}/${id.value}`, { method: "DELETE" })
+            .then(res => res.text())
+            .then(msg => showMessage("🗑 " + msg));
+    }
+
+    function showTable(books) {
+        if (!books || books.length === 0) {
+            showMessage("No books available");
+            return;
+        }
+
+        let table = `
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Author</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        books.forEach(b => {
+            table += `
+                <tr>
+                    <td>${b.id}</td>
+                    <td>${b.title}</td>
+                    <td>${b.author}</td>
+                </tr>
+            `;
+        });
+
+        table += `
+                </tbody>
+            </table>
+        `;
+
+        output.innerHTML = table;
+    }
+
+    function showMessage(msg) {
+        output.innerHTML = `<p>${msg}</p>`;
+    }
+</script>
+
+</body>
+</html>
